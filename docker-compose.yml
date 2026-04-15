@@ -1,0 +1,31 @@
+services:
+  referral-service:
+    build: .
+    container_name: shiftcare-referral-service
+    restart: unless-stopped
+    ports:
+      - "3300:3300"
+    environment:
+      - PORT=3300
+      - API_KEY=${API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ESPOCRM_URL=${ESPOCRM_URL:-http://host.docker.internal:8070}
+      - ESPOCRM_API_KEY=${ESPOCRM_API_KEY}
+      - DRY_RUN=${DRY_RUN:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - referral_logs:/app/logs
+      - referral_data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3300/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  referral_logs:
+    driver: local
+  referral_data:
+    driver: local
